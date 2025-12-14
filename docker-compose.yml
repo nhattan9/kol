@@ -1,0 +1,36 @@
+services:
+    # Neu khong khai bao ten image thi se lay ten thu muc (api) + ten service (app)
+    # Volume dùng để lưu dữ liệu bên ngoài container để KHÔNG bị mất khi container bị xoá.
+    # Docker Image là bản đóng gói của ứng dụng và môi trường chạy → dùng để làm khuôn, không trực tiếp chạy
+    # Từ 1 Docker Image có thể tạo ra nhiều Docker Container
+    # Mỗi Container là một instance đang chạy, độc lập với nhau nhưng cùng xuất phát từ cùng một Image
+    app:
+        image: api-app1
+        build:
+            dockerfile: docker/Dockerfile
+        container_name: laravel_app
+        working_dir: /var/www
+        volumes:
+            - .:/var/www
+        ports:
+            - "8000:8000"
+        command: php artisan serve --host=0.0.0.0 --port=8000
+        depends_on:
+            - db
+
+    db:
+        image: mysql:8.0
+        container_name: laravel_db
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: 123456 # password root
+            MYSQL_DATABASE: laravel # database mặc định
+            MYSQL_USER: laravel_user # user Laravel
+            MYSQL_PASSWORD: 123456 # password user
+        ports:
+            - "3306:3306"
+        volumes:
+            - dbdata:/var/lib/mysql
+
+volumes:
+    dbdata:
